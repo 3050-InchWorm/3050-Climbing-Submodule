@@ -49,7 +49,17 @@ Arducam_Mega myCAM( CS );
 uint8_t keyState = 0;
 uint8_t isCaptureFlag = 0;
 
-// 
+//Enum for the different states of the climbing mechanism
+enum ClimbingState {
+    IDLE,               //this is before any action is taken
+    CLIMBING,           //this is while the body is either extending or retracting
+    EXTENDING,          //this puts the stepper motor in the extending state
+    RETRACTING,         //this puts the stepper motor in the retracting state
+    CLAW_OPENING,       //this puts the claw in the opening state
+    CLAW_CLOSING,       //this puts the claw in the closing state
+    CLAW_LOCKING,       //this puts the claw in the locking state
+    CAPTURING_IMAGE     //to take a photo with the camera and save it to the SD card
+};
 
 void setup() {
     // SD card setup:
@@ -83,29 +93,84 @@ void setup() {
     pinMode(step_in4, OUTPUT);
 }
 
+ClimbingState currentState = IDLE;
+
 void loop() {
   // put your main code here, to run repeatedly:
-  climb();
+  currentState = climb(currentState);
 }
 
-void climb() {
+ClimbingState climb(ClimbingState state) {
   // Code to control the climbing mechanism
   // This function will be implemented to control the motors and sensors for climbing
 }
 
-void moveStepper() {
-  // Code to control the stepper motor
+void extend() {
+  // Code to control the stepper motor to extend the body
   // This function will be implemented to move the stepper motor in a specific pattern
 }
 
-void controlClaw() {
+void retract() {
+  // Code to control the stepper motor to retract the body
+  // This function will be implemented to move the stepper motor in a specific pattern
+}
+
+void closeClaw() {
   // Code to control the claw mechanism
   // This function will be implemented to open and close the claw using the worm gear motors
 }
 
+void openClaw() {
+  // Code to control the claw mechanism
+  // This function will be implemented to open and close the claw using the worm gear motors
+}
+
+void lockClaw() {
+  // Code to lock the claw in place
+  // This function will be implemented to lock the claw using the worm gear motors
+}
+
+// Function code from capture2SD example from ArduCAM library
 void captureImage() {
-    // Code to capture an image using the ArduCam and save it to the SD card
-    // This function will be implemented to handle image capture and storage
+  myCAM.takePicture(CAM_IMAGE_MODE_QVGA,CAM_IMAGE_PIX_FMT_JPG);
+  while (myCAM.getReceivedLength())
+  {
+      imageData = imageDataNext;
+      imageDataNext = myCAM.readByte();
+      if (headFlag == 1)
+      {
+          imageBuff[i++]=imageDataNext;  
+          if (i >= BUFFER_SIZE)
+          {
+              outFile.write(imageBuff, i);
+              i = 0;
+          }
+      }
+      if (imageData == 0xff && imageDataNext ==0xd8)
+      {
+          headFlag = 1;
+          sprintf(name,"%d.jpg",count);
+          count++;
+          outFile = SD.open(name,FILE_WRITE|FILE_READ);
+          if (! outFile)
+          {
+              Serial.println(F("File open failed"));
+              while (1);
+          }
+          imageBuff[i++]=imageData;
+          imageBuff[i++]=imageDataNext;  
+      }
+      if (imageData == 0xff && imageDataNext ==0xd9)
+      {
+          headFlag = 0;
+          outFile.write(imageBuff, i);
+          i = 0;
+          outFile.close();
+          Serial.println(F("Image save succeed"));
+          break;
+      }
+  }
+  arducamDelayMs(5000);
 }
 
 
