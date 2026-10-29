@@ -4,7 +4,7 @@
 #include <Arducam_Mega.h>
 #include <Adafruit_VL53L0X.h>
 
-#define  BUFFER_SIZE  0xff
+#define BUFFER_SIZE 64
 
 /*
  * Tuning constants: 
@@ -28,48 +28,35 @@ const unsigned int STEP_DELAY_US = 800;     // step pulse half-period
 */
 
 // Claw motors (worm gear, H-bridge inputs)
-const int wormGear1_in1 = 5;   // upper claw
-const int wormGear1_in2 = 6;
-const int wormGear2_in1 = A2;  // lower claw
-const int wormGear2_in2 = A3;
+const uint8_t wormGear1_in1 = 5;   // upper claw
+const uint8_t wormGear1_in2 = 6;
+const uint8_t wormGear2_in1 = A2;  // lower claw
+const uint8_t wormGear2_in2 = A3;
 
 // DRV8871 can't give digital feedback to current limit, so may add switches
-const int clawClosedSwitch1 = A0;  // upper claw
-const int clawClosedSwitch2 = A1;  // lower claw
+const int8_t clawClosedSwitch1 = A0;  // upper claw
+const int8_t clawClosedSwitch2 = A1;  // lower claw
 
 //ArduCam
-const int cam_CS = 7; // Chip select pin
-const int cam_SCK = 13; // SPI Clock pin
-const int cam_MOSI = 11; // SPI MOSI pin
-const int cam_MISO = 12; // SPI MISO pin
+//const uint8_t cam_CS = 7; // Chip select pin
 
 //Proximity Sensor
-const int prox_slc = A5; // Slave select pin
-const int prox_sda = A4; // SDA pin
-
 // Stepper driver (STEP/DIR style)
-const int step_pin = 3;
-const int step_dir = 4;
+const uint8_t step_pin = 3;
+const uint8_t step_dir = 4;
 
 // SD Card
-const int SD_CS = 8; // Chip select pin for SD card
+const uint8_t SD_CS = 8; // Chip select pin for SD card
 
 // Start Button
-const int startButton = 2; // Pin for the start button
+const uint8_t startButton = 2; // Pin for the start button
 
 //capture -> SD globals
 uint8_t count = 0;
 char name[10] = {0};
-uint8_t rtlength = 0;
-File outFile;
-uint8_t imageData = 0;
-uint8_t imageDataNext = 0;
-uint8_t headFlag = 0;
-unsigned int i = 0;
-uint8_t imageBuff[BUFFER_SIZE] = {0};
 
 // ArduCam object
-Arducam_Mega myCAM(CS);
+Arducam_Mega myCAM(cam_CS);
 
 /*
  * States follow the inchworm cycle. The "lead" claw moves first:
@@ -94,9 +81,9 @@ enum ClimbingState {
 
 //struct to hold the state of the claw and the worm gear motors
 struct claw {
-    int wormGear_in1;
-    int wormGear_in2;
-    int closedSwitchPin;   // -1 if this claw has no switch 
+    uint8_t wormGear_in1;
+    uint8_t wormGear_in2;
+    int8_t closedSwitchPin;   // -1 if this claw has no switch
     bool isClawOpen;
 };
 
@@ -115,7 +102,7 @@ void setup() {
     // chip select setup for cam and sd card
     pinMode(10, OUTPUT);       // required for SPI master mode on Uno
     pinMode(SD_CS, OUTPUT);
-    pinMode(cam_CS, OUTPUT);
+    //pinMode(cam_CS, OUTPUT);
     //stepper motor
     pinMode(step_pin, OUTPUT);
     pinMode(step_dir, OUTPUT);
@@ -344,6 +331,13 @@ bool buttonPressed() {
 
 // Adapted from the ArduCAM capture2SD example; returns false instead of hanging
 bool captureImage() {
+    File outFile;
+    uint8_t imageBuff[BUFFER_SIZE];
+    uint8_t imageData = 0;
+    uint8_t imageDataNext = 0;
+    uint8_t headFlag = 0;
+    uint8_t bufIndex = 0;
+
     myCAM.takePicture(CAM_IMAGE_MODE_QVGA, CAM_IMAGE_PIX_FMT_JPG);
     headFlag = 0;
     bufIndex = 0;
@@ -359,7 +353,14 @@ bool captureImage() {
         }
         if (imageData == 0xff && imageDataNext == 0xd8) {
             headFlag = 1;
-            sprintf(name, "%d.jpg", count++);
+            utoa(count++, name, 10);
+            uint8_t nameLength = 0;
+            while (name[nameLength] != '\0') nameLength++;
+            name[nameLength++] = '.';
+            name[nameLength++] = 'j';
+            name[nameLength++] = 'p';
+            name[nameLength++] = 'g';
+            name[nameLength] = '\0';
             outFile = SD.open(name, FILE_WRITE);
             if (!outFile) {
                 Serial.println(F("File open failed"));
