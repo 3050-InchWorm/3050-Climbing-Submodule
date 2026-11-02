@@ -1,8 +1,8 @@
 #include <SD.h>
 #include <SPI.h>
 #include <Wire.h>
-#include <Arducam_Mega.h>
-#include <Adafruit_VL53L0X.h>
+#include "Arducam_Mega.h"
+//#include <Adafruit_VL53L0X.h>
 
 #define BUFFER_SIZE 64
 
