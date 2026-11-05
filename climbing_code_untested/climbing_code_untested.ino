@@ -1,6 +1,6 @@
 #include <SD.h>
 #include <SPI.h>
-#include <Wire.h>
+//#include <Wire.h>
 #include "Arducam_Mega.h"
 //#include <Adafruit_VL53L0X.h>
 
@@ -83,7 +83,7 @@ enum ClimbingState {
 struct claw {
     uint8_t wormGear_in1;
     uint8_t wormGear_in2;
-    int8_t closedSwitchPin;   // -1 if this claw has no switch
+    int8_t closedSwitchPin;   // TODO: change pin logic to be current sensing
     bool isClawOpen;
 };
 
@@ -121,11 +121,11 @@ void setup() {
     stopAllMotors();
 
     // Initialize I2C for proximity sensor
-    Wire.begin();
-    if (!proxBegin()) {
-        Serial.println(F("Proximity sensor not found"));
-        currentState = FAULT;
-    }
+    //Wire.begin();
+    //if (!proxBegin()) {
+    //    Serial.println(F("Proximity sensor not found"));
+    //    currentState = FAULT;
+    //}
 
     // Initialize ArduCAM
     myCAM.begin();
@@ -294,17 +294,18 @@ bool moveRod(bool extending) {
  * Proximity sensor: VL53L0X time-of-flight (Adafruit library).
  * readProxMm() returns the distance in mm, or -1 on a failed reading.
  */
-Adafruit_VL53L0X lox;
+//Adafruit_VL53L0X lox;
 
-bool proxBegin() {
-    return lox.begin();   // default I2C address 0x29
-}
+//bool proxBegin() {
+//    return lox.begin();   // default I2C address 0x29
+//}
 
 int readProxMm() {
-    VL53L0X_RangingMeasurementData_t m;
-    lox.rangingTest(&m, false);
-    if (m.RangeStatus == 4) return -1;   // 4 = invalid / out of range
-    return m.RangeMilliMeter;
+    // VL53L0X_RangingMeasurementData_t m;
+    // lox.rangingTest(&m, false);
+    // if (m.RangeStatus == 4) return -1;   // 4 = invalid / out of range
+    // return m.RangeMilliMeter;
+    return -1;
 }
 
 void stopAllMotors() {
