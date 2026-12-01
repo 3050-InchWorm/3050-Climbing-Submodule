@@ -26,30 +26,9 @@ void setup() {
   delay(2);
   digitalWrite(PIN_SLEEP, HIGH);  // wake; PMODE and IMODE are latched now
   delay(2);
-}
-
-void drive(bool forward, int speed, unsigned long ms) {
-  digitalWrite(PIN_PH, forward ? HIGH : LOW);
-  analogWrite(PIN_EN, speed);
-
-  unsigned long start = millis();
-  while (millis() - start < ms) {
-    float amps = analogRead(PIN_CS) * 5.0 / 1023.0 / CS_VOLTS_PER_AMP;
-    Serial.print(forward ? "FWD  " : "REV  ");
-    Serial.print(amps, 2);
-    Serial.print(" A");
-    // With the board's 20k IMODE resistor, NFAULT also goes LOW while the
-    // current limit is active (e.g. motor stalled at end of travel).
-    if (digitalRead(PIN_FAULT) == LOW) Serial.print("  LIMIT/FAULT");
-    Serial.println();
-    delay(100);
-  }
-  analogWrite(PIN_EN, 0);  // EN low = brake
-}
+} 
 
 void loop() {
-  drive(true, SPEED, 2000);
-  delay(1000);
-  drive(false, SPEED, 2000);
-  delay(1000);
+  digitalWrite(PIN_PH, HIGH);
+  analogWrite(PIN_EN, SPEED);
 }
