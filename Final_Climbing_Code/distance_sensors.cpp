@@ -51,6 +51,7 @@ int readBodyMm() {
 int readGroundMm() {
     VL53L0X_RangingMeasurementData_t m;
     groundSensor.rangingTest(&m, false);
-    if (m.RangeStatus == 4) return -1;   // 4 = out of range
+    // 0 = valid. 1 sigma fail, 2 signal fail, 3 min range fail, 4 out of range.
+    if (m.RangeStatus != 0) return -1;
     return m.RangeMilliMeter;
 }

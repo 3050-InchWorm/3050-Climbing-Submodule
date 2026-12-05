@@ -1,0 +1,37 @@
+// On-robot test: claws on the TB6612FNG (src/claw.cpp)
+
+#include "hw_tests.h"
+#include "hw_util.h"
+#include "src/claw.h"
+#include "src/config.h"
+
+static void testOneClaw(Claw *c, bool upper) {
+    Serial.println(upper ? F("  -- upper claw (channel A) --") : F("  -- lower claw (channel B) --"));
+
+    hwCheck(upper ? F("upper: openClaw() reports success") : F("lower: openClaw() reports success"),
+            openClaw(c));
+    hwCheckByEye(upper ? F("upper: did ONLY the upper claw open fully?")
+                       : F("lower: did ONLY the lower claw open fully?"));
+
+    hwCheck(upper ? F("upper: closeClaw() reports success") : F("lower: closeClaw() reports success"),
+            closeClaw(c));
+    hwCheckByEye(upper ? F("upper: is it closed and gripping firmly (try to pull it open)?")
+                       : F("lower: is it closed and gripping firmly (try to pull it open)?"));
+}
+
+void hwTestClaws() {
+    hwHeader(F("Claws"));
+#if USE_CLAW_SWITCHES
+    Serial.println(F("  Claw-closed switches ENABLED: open/close results come from the switches."));
+#else
+    Serial.println(F("  Claw-closed switches disabled: open/close always report success, so watch them."));
+#endif
+    if (!hwConfirmSafe(F("Each claw will open, then close. Keep fingers clear; nothing gripped."))) return;
+
+    testOneClaw(&upperClaw, true);
+    testOneClaw(&lowerClaw, false);
+
+    clawsStopAll();
+    hwCheck(F("driver in standby after stop (STBY LOW)"), digitalRead(MOTOR_STBY) == LOW);
+    hwCheckByEye(F("did the motor driver stay cool (not hot to touch)?"));
+}
