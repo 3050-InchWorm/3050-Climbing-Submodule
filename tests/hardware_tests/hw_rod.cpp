@@ -33,6 +33,7 @@ static void printBody(const __FlashStringHelper *label) {
 
 static bool timedMove(bool extending, const __FlashStringHelper *name) {
     unsigned long t0 = millis();
+    Serial.println(extending ? F("  Extending...") : F("  Retracting..."));
     bool ok = moveRod(extending, false);   // bench test: no slip check
     unsigned long dt = millis() - t0;
     hwCheck(name, ok);

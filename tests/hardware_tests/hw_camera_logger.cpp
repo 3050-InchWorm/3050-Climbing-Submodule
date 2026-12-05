@@ -21,9 +21,13 @@ static long logSize() {
 void hwTestCameraLogger() {
     hwHeader(F("Camera + SD card"));
 
-    if (!cameraReady) cameraReady = cameraLoggerInit();
-    if (!hwCheck(F("SD card mounted (camera started)"), cameraReady)) {
-        Serial.println(F("    Check the card is inserted and FAT32, SD CS = pin 8, SPI 50-53."));
+    if (!cameraReady) {
+        Serial.println(F("  Checking camera and mounting SD card (up to a few seconds)..."));
+        cameraReady = cameraLoggerInit();
+    }
+    if (!hwCheck(F("camera answered and SD card mounted"), cameraReady)) {
+        Serial.println(F("    See the message above. Camera: CS pin 7, SPI 50-52, power."));
+        Serial.println(F("    SD: card inserted and FAT32, CS pin 8, SPI 50-52."));
         return;
     }
 
@@ -33,6 +37,7 @@ void hwTestCameraLogger() {
     int bodyMm = sensors ? readBodyMm() : -1;
 
     long sizeBefore = logSize();
+    Serial.println(F("  Taking a photo..."));
     unsigned long t0 = millis();
     bool ok = captureImage(heightMm, bodyMm, true);
     unsigned long dt = millis() - t0;

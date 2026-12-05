@@ -8,11 +8,13 @@
 static void testOneClaw(Claw *c, bool upper) {
     Serial.println(upper ? F("  -- upper claw (channel A) --") : F("  -- lower claw (channel B) --"));
 
+    Serial.println(F("  Opening..."));
     hwCheck(upper ? F("upper: openClaw() reports success") : F("lower: openClaw() reports success"),
             openClaw(c));
     hwCheckByEye(upper ? F("upper: did ONLY the upper claw open fully?")
                        : F("lower: did ONLY the lower claw open fully?"));
 
+    Serial.println(F("  Closing..."));
     hwCheck(upper ? F("upper: closeClaw() reports success") : F("lower: closeClaw() reports success"),
             closeClaw(c));
     hwCheckByEye(upper ? F("upper: is it closed and gripping firmly (try to pull it open)?")

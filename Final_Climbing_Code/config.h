@@ -71,6 +71,9 @@ const uint8_t GROUND_SENSOR_ADDR = 0x29;  // VL53L0X, stays at default
 // Camera transfer buffer
 const uint8_t IMAGE_BUFFER_SIZE = 64;
 
+// How long to wait for the camera to report ready at start-up
+const unsigned long CAMERA_START_TIMEOUT_MS = 2000;
+
 /* ------------------------------------------------------------------------
  * Pin definitions - Arduino Mega 2560
  *   PWM-capable pins: 2-13, 44-46

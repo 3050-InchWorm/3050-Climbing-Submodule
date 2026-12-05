@@ -26,7 +26,7 @@ void reset() {
     delayHook = nullptr;
     Serial.output.clear();
     Serial.baud = 0;
-    Wire.beginCalls = 0;
+    Wire = TwoWire();
     nowUs += 1000000ULL;
 }
 

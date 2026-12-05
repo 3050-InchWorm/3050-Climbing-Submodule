@@ -8,7 +8,13 @@
 static Adafruit_VL53L0X groundSensor;
 static VL53L1X bodySensor;
 
+// I2C transaction time limit. The AVR Wire library has no timeout by default,
+// so a wiring/power fault on SDA/SCL would otherwise freeze the program.
+static const uint32_t I2C_TIMEOUT_US = 25000;
+
 bool initDistanceSensors() {
+    Wire.setWireTimeout(I2C_TIMEOUT_US, true);   // true = reset the I2C hardware on timeout
+
     // Hold both in shutdown (never drive XSHUT HIGH - see header)
     pinMode(XSHUT_GROUND, OUTPUT);
     pinMode(XSHUT_BODY, OUTPUT);

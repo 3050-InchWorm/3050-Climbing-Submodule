@@ -9,7 +9,10 @@
 static bool sensorsReady = false;
 
 bool hwEnsureDistanceSensors() {
-    if (!sensorsReady) sensorsReady = initDistanceSensors();
+    if (!sensorsReady) {
+        Serial.println(F("  Starting distance sensors over I2C..."));
+        sensorsReady = initDistanceSensors();
+    }
     return sensorsReady;
 }
 
@@ -68,12 +71,14 @@ void hwTestDistanceSensors() {
     const int N = 20;
     Serial.println(F("  Keep the robot still while sampling..."));
 
+    Serial.println(F("  Reading body sensor..."));
     Stats body = sample(readBodyMm, N);
     printStats(F("body  "), body, N);
     hwCheck(F("body: every reading valid"), body.valid == N);
     hwCheck(F("body: steady (spread <= 10 mm)"), body.valid > 0 && body.maxMm - body.minMm <= 10);
     hwCheckByEye(F("body: does the avg match a ruler measurement (within ~10 mm)?"));
 
+    Serial.println(F("  Reading ground sensor..."));
     Stats ground = sample(readGroundMm, N);
     printStats(F("ground"), ground, N);
     hwCheck(F("ground: every reading valid"), ground.valid == N);

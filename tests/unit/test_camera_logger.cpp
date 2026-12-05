@@ -13,6 +13,7 @@ static void setUp() {
     mock::reset();
     fake_sd::reset();
     fake_cam::reset();
+    fake_spi::reset();
     imageCount = 0;
     imageName[0] = '\0';
 }
@@ -38,6 +39,35 @@ TEST(init_deselects_spi_devices_before_camera_starts) {
     CHECK_EQ(fake_cam::s.modesAtBegin[CAM_CS], OUTPUT);
     CHECK_EQ(fake_cam::s.levelsAtBegin[SD_CS], HIGH);
     CHECK_EQ(fake_cam::s.levelsAtBegin[CAM_CS], HIGH);
+}
+
+TEST(init_checks_camera_is_answering_before_starting_it) {
+    CHECK(cameraLoggerInit());
+    CHECK(fake_spi::s.beginCalls >= 1);
+    CHECK(fake_spi::s.transfers >= 3);                     // one status-register read
+    CHECK_EQ(mock::pins.level[CAM_CS], HIGH);              // camera deselected afterwards
+    CHECK_EQ(fake_cam::s.beginCalls, 1);
+}
+
+TEST(missing_camera_fails_after_timeout_instead_of_hanging) {
+    fake_spi::s.response = 0xFF;   // MISO floating high: no camera
+    unsigned long t0 = millis();
+    CHECK(!cameraLoggerInit());
+    unsigned long waited = millis() - t0;
+    CHECK(waited >= CAMERA_START_TIMEOUT_MS);
+    CHECK(waited < CAMERA_START_TIMEOUT_MS + 100);
+    CHECK_EQ(fake_cam::s.beginCalls, 0);                   // library begin() never called
+    CHECK_EQ(mock::pins.level[CAM_CS], HIGH);
+    CHECK_CONTAINS(Serial.output, "Camera not responding");
+}
+
+TEST(camera_that_becomes_ready_late_is_accepted) {
+    fake_spi::s.response = 0x00;   // busy for the first ~10 polls (~100 ms)
+    mock::delayHook = [] {
+        if (fake_spi::s.transfers > 30) fake_spi::s.response = 0x02;
+    };
+    CHECK(cameraLoggerInit());
+    CHECK_EQ(fake_cam::s.beginCalls, 1);
 }
 
 TEST(init_mounts_sd_on_sd_cs) {

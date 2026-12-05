@@ -1,4 +1,4 @@
-/*
+;/*
  * hardware_tests - on-robot tests for each component of Final_Climbing_Code
  *
  * BEFORE EVERY UPLOAD run sync_modules.bat (Windows) or sync_modules.sh

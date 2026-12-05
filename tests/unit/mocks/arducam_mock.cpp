@@ -1,5 +1,21 @@
 #include "Arducam_Mega.h"
 
+#include <SPI.h>
+
+SPIClass SPI;
+
+namespace fake_spi {
+State s;
+void reset() { s = State(); }
+}  // namespace fake_spi
+
+void SPIClass::begin() { fake_spi::s.beginCalls++; }
+
+uint8_t SPIClass::transfer(uint8_t) {
+    fake_spi::s.transfers++;
+    return fake_spi::s.response;
+}
+
 namespace fake_cam {
 int constructedCsPin = -1;
 State s;

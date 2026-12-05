@@ -9,7 +9,8 @@
 #define CAMERA_LOGGER_H
 
 // Deselect both SPI devices, start the camera and mount the SD card.
-// Returns false if the SD card can't be opened.
+// Returns false (after printing why) if the camera doesn't answer within
+// CAMERA_START_TIMEOUT_MS or the SD card can't be opened.
 bool cameraLoggerInit();
 
 // Take one JPEG, save it to the SD card and log the given readings.

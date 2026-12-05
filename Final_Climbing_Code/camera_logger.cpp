@@ -36,6 +36,29 @@ static void logCapture(int heightMm, int bodyMm, bool climbingUp) {
     logFile.close();
 }
 
+// Arducam register map (from the library's ArducamCamera.c)
+static const uint8_t CAM_REG_SENSOR_STATE = 0x44;
+static const uint8_t CAM_SENSOR_STATE_MASK = 0x03;
+static const uint8_t CAM_SENSOR_STATE_IDLE = 0x02;
+
+// The Arducam library's begin() loops forever until the camera reports idle,
+// so a missing or miswired camera would freeze setup(). Read the same status
+// register here, with a time limit, before handing over to the library.
+static bool cameraResponds(unsigned long timeoutMs) {
+    SPI.begin();
+    unsigned long start = millis();
+    do {
+        digitalWrite(CAM_CS, LOW);
+        SPI.transfer(CAM_REG_SENSOR_STATE);
+        SPI.transfer(0x00);
+        uint8_t state = SPI.transfer(0x00);
+        digitalWrite(CAM_CS, HIGH);
+        if ((state & CAM_SENSOR_STATE_MASK) == CAM_SENSOR_STATE_IDLE) return true;
+        delay(10);
+    } while (millis() - start < timeoutMs);
+    return false;
+}
+
 bool cameraLoggerInit() {
     // On the Mega, hardware SS (53) must be an OUTPUT for master mode.
     // Deselect both SPI devices before either library starts talking.
@@ -45,6 +68,10 @@ bool cameraLoggerInit() {
     digitalWrite(SD_CS, HIGH);
     digitalWrite(CAM_CS, HIGH);
 
+    if (!cameraResponds(CAMERA_START_TIMEOUT_MS)) {
+        Serial.println(F("Camera not responding (check SPI wiring, CS pin, power)"));
+        return false;
+    }
     myCAM.begin();
 
     if (!SD.begin(SD_CS)) {

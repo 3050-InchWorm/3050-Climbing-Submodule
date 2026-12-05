@@ -5,6 +5,7 @@
 
 #include <Adafruit_VL53L0X.h>
 #include <VL53L1X.h>
+#include <Wire.h>
 
 #include "config.h"
 #include "distance_sensors.h"
@@ -17,6 +18,12 @@ static void setUp() {
 }
 
 TEST(init_succeeds_when_both_sensors_present) { CHECK(initDistanceSensors()); }
+
+TEST(init_sets_an_i2c_timeout_so_a_bad_bus_cannot_freeze_the_robot) {
+    initDistanceSensors();
+    CHECK(Wire.timeoutUs > 0);
+    CHECK(Wire.resetOnTimeout);
+}
 
 TEST(body_sensor_is_woken_alone) {
     initDistanceSensors();
