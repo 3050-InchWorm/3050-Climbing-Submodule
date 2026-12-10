@@ -1,4 +1,4 @@
-;/*
+/*
  * hardware_tests - on-robot tests for each component of Final_Climbing_Code
  *
  * BEFORE EVERY UPLOAD run sync_modules.bat (Windows) or sync_modules.sh
@@ -38,6 +38,7 @@ static void printMenu() {
     Serial.println(F("  4  rod / stepper    (moves rod)"));
     Serial.println(F("  5  camera + SD card"));
     Serial.println(F("  a  run all of the above"));
+    Serial.println(F("  r  rod timed jog    (moves rod: u/d <ms>)"));
     Serial.println(F("  l  live sensor readings"));
     Serial.println(F("  m  show this menu"));
 }
@@ -88,10 +89,11 @@ void loop() {
             hwTestCameraLogger();
             break;
         case 'l': hwLiveSensorView(); break;
+        case 'r': hwRodTimedJog(); break;
         default: printMenu(); return;
     }
 
     stopEverything();
-    if (key != 'l') printSummary();
+    if (key != 'l' && key != 'r') printSummary();
     printMenu();
 }

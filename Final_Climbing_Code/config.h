@@ -29,7 +29,7 @@
 // Claw timing and drive strength
 const unsigned long CLAW_TRAVEL_MS = 2000;  // full-power closing travel
 const unsigned long CLAW_GRIP_MS   = 500;   // reduced-power clamp at the end
-const unsigned long CLAW_OPEN_MS   = 2000;  // time to fully open
+const unsigned long CLAW_OPEN_MS   = 1500;  // time to fully open
 const uint8_t CLAW_TRAVEL_PWM = 255;        // 0-255
 const uint8_t CLAW_GRIP_PWM   = 120;        // sets grip force
 const uint8_t CLAW_OPEN_PWM   = 200;        // a bit gentler into the open stop
