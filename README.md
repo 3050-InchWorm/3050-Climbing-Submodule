@@ -54,49 +54,49 @@ On any fault (sensor failure, a claw slipping, a rod jam) it stops the motors an
 ### Wiring
 The code assumes this pinout for the mega
 
-TB6612FNG (Claw motor driver)
-  D22  -> AIN1   Upper claw direction 1
-  D23  -> AIN2   Upper claw direction 2
-  D5   -> PWMA   Upper claw speed (PWM)
-  D24  -> BIN1   Lower claw direction 1
-  D25  -> BIN2   Lower claw direction 2
-  D6   -> PWMB   Lower claw speed (PWM)
-  D26  -> STBY   Standby (LOW turns all outputs off)
+TB6612FNG (Claw motor driver) \
+  D22  -> AIN1   Upper claw direction 1 \
+  D23  -> AIN2   Upper claw direction 2 \
+  D5   -> PWMA   Upper claw speed (PWM) \
+  D24  -> BIN1   Lower claw direction 1 \
+  D25  -> BIN2   Lower claw direction 2 \
+  D6   -> PWMB   Lower claw speed (PWM) \
+  D26  -> STBY   Standby (LOW turns all outputs off) \
 
-Stepper driver (TB6600 / DM542)
-  D3   -> PUL+   Step pulse
-  D2   -> DIR+   Direction
+Stepper driver (TB6600 / DM542) \
+  D3   -> PUL+   Step pulse \
+  D2   -> DIR+   Direction \
 
-Start button (Optional, USE_START_BUTTON 1, other leg to GND)
-  D4   -> SW     Start / pause, active LOW
+Start button (Optional, USE_START_BUTTON 1, other leg to GND) \
+  D4   -> SW     Start / pause, active LOW \
 
-Claw switches (Optional, other leg to GND)
-  A0   -> Upper  Upper claw closed, active LOW
-  A1   -> Lower  Lower claw closed, active LOW
+Claw switches (Optional, other leg to GND) \
+  A0   -> Upper  Upper claw closed, active LOW \
+  A1   -> Lower  Lower claw closed, active LOW \
 
-VL53L1X (Body length · I2C 0x30)
-  D20  -> SDA    I2C data
-  D21  -> SCL    I2C clock
-  D29  -> XSHUT  Shutdown, used to set the address
+VL53L1X (Body length · I2C 0x30) \
+  D20  -> SDA    I2C data \
+  D21  -> SCL    I2C clock \
+  D29  -> XSHUT  Shutdown, used to set the address \
 
-VL53L0X (Height above ground · I2C 0x29)
-  D20  -> SDA    I2C data
-  D21  -> SCL    I2C clock
-  D28  -> XSHUT  Shutdown
+VL53L0X (Height above ground · I2C 0x29) \
+  D20  -> SDA    I2C data \
+  D21  -> SCL    I2C clock \
+  D28  -> XSHUT  Shutdown \
 
-Arducam Mega (Camera · SPI)
-  D52  -> SCK    SPI clock
-  D50  -> MISO   SPI data out of module
-  D51  -> MOSI   SPI data into module
-  D7   -> CS     Chip select
+Arducam Mega (Camera · SPI) \
+  D52  -> SCK    SPI clock \
+  D50  -> MISO   SPI data out of module \
+  D51  -> MOSI   SPI data into module \
+  D7   -> CS     Chip select \
 
-SD card module (Photo + climb.csv log · SPI)
-  D52  -> SCK    SPI clock
-  D50  -> MISO   SPI data out of module
-  D51  -> MOSI   SPI data into module
-  D8   -> CS     Chip select
+SD card module (Photo + climb.csv log · SPI) \
+  D52  -> SCK    SPI clock \
+  D50  -> MISO   SPI data out of module \
+  D51  -> MOSI   SPI data into module \
+  D8   -> CS     Chip select \
 
-All grounds common. D53 = OUTPUT only (SPI master).
+All grounds common. D53 = OUTPUT only (SPI master). \
 
 ## Tests
 
