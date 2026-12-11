@@ -39,6 +39,7 @@ static void printMenu() {
     Serial.println(F("  5  camera + SD card"));
     Serial.println(F("  a  run all of the above"));
     Serial.println(F("  r  rod timed jog    (moves rod: u/d <ms>)"));
+    Serial.println(F("  c  claw timed jog   (moves claws: u/l <speed> <ms>)"));
     Serial.println(F("  l  live sensor readings"));
     Serial.println(F("  m  show this menu"));
 }
@@ -90,10 +91,11 @@ void loop() {
             break;
         case 'l': hwLiveSensorView(); break;
         case 'r': hwRodTimedJog(); break;
+        case 'c': hwClawTimedJog(); break;
         default: printMenu(); return;
     }
 
     stopEverything();
-    if (key != 'l' && key != 'r') printSummary();
+    if (key != 'l' && key != 'r' && key != 'c') printSummary();
     printMenu();
 }

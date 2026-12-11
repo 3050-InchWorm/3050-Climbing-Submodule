@@ -12,15 +12,25 @@
 
 static const int JOG_BURSTS = 4;
 
+// delayMicroseconds() is only accurate up to about 16383 us.
+static void waitUs(unsigned int us) {
+    if (us >= 10000) delay(us / 1000);
+    delayMicroseconds(us >= 10000 ? us % 1000 : us);
+}
+
+// One step pulse, same as rod.cpp / stepper_test.ino.
+static void stepOnce() {
+    digitalWrite(STEP_PIN, HIGH);
+    waitUs(STEP_HIGH_US);
+    digitalWrite(STEP_PIN, LOW);
+    waitUs(STEP_LOW_US);
+}
+
 static void jog(bool extending, int bursts) {
     digitalWrite(DIR_PIN, extending ? HIGH : LOW);
     delayMicroseconds(DIR_SETUP_US);
-    unsigned int lowUs = (STEP_PERIOD_US > STEP_PULSE_US * 2) ? STEP_PERIOD_US - STEP_PULSE_US : STEP_PULSE_US;
     for (long s = 0; s < (long)bursts * STEPS_PER_CHECK; s++) {
-        digitalWrite(STEP_PIN, HIGH);
-        delayMicroseconds(STEP_PULSE_US);
-        digitalWrite(STEP_PIN, LOW);
-        delayMicroseconds(lowUs);
+        stepOnce();
     }
 }
 
@@ -94,42 +104,18 @@ void hwTestRod() {
 static const unsigned long TIMED_JOG_MAX_MS = 10000;
 static const uint8_t JOG_LINE_LEN = 24;
 
-// Read one line from Serial (blocking). Ends at a newline, or after 50 ms of
-// silence so it also works with "No line ending" in the Serial Monitor.
-static void readLine(char *buf, uint8_t len) {
-    uint8_t n = 0;
-    while (!Serial.available()) {}
-    unsigned long last = millis();
-    while (millis() - last < 50) {
-        if (Serial.available()) {
-            char c = Serial.read();
-            last = millis();
-            if (c == '\n' || c == '\r') {
-                if (n > 0) break;
-                continue;
-            }
-            if (n < len - 1) buf[n++] = c;
-        }
-    }
-    buf[n] = '\0';
-}
-
 // Step in one direction for up to ms milliseconds. Any key stops early.
 // Returns the time actually spent moving.
 static unsigned long stepForMs(bool extending, unsigned long ms) {
     digitalWrite(DIR_PIN, extending ? HIGH : LOW);
     delayMicroseconds(DIR_SETUP_US);
-    unsigned int lowUs = (STEP_PERIOD_US > STEP_PULSE_US * 2) ? STEP_PERIOD_US - STEP_PULSE_US : STEP_PULSE_US;
     unsigned long t0 = millis();
     while (millis() - t0 < ms) {
         if (Serial.available()) {
             Serial.println(F("    Stopped early by key press."));
             break;
         }
-        digitalWrite(STEP_PIN, HIGH);
-        delayMicroseconds(STEP_PULSE_US);
-        digitalWrite(STEP_PIN, LOW);
-        delayMicroseconds(lowUs);
+        stepOnce();
     }
     rodStop();
     unsigned long dt = millis() - t0;
@@ -157,7 +143,7 @@ void hwRodTimedJog() {
     while (true) {
         if (sensors) printBody(F("body "));
         Serial.print(F("  > "));
-        readLine(line, sizeof(line));
+        hwReadLine(line, sizeof(line));
         Serial.println(line);
 
         char cmd = line[0];

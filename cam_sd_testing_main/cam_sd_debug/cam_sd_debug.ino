@@ -7,7 +7,7 @@
 #include "Arducam_Mega.h"
 
 const int CAM_CS = 7;                    // must match your camera wiring
-const int SD_CS  = 10;                   // must match the value that worked in CardInfo
+const int SD_CS  = 8;                   // must match the value that worked in CardInfo
 const unsigned long INTERVAL_MS = 10000;
 
 Arducam_Mega myCAM(CAM_CS);

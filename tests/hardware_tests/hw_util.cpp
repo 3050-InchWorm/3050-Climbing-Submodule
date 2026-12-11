@@ -38,6 +38,24 @@ char hwReadKey() {
     }
 }
 
+void hwReadLine(char *buf, uint8_t len) {
+    uint8_t n = 0;
+    while (!Serial.available()) {}
+    unsigned long last = millis();
+    while (millis() - last < 50) {
+        if (Serial.available()) {
+            char c = Serial.read();
+            last = millis();
+            if (c == '\n' || c == '\r') {
+                if (n > 0) break;
+                continue;
+            }
+            if (n < len - 1) buf[n++] = c;
+        }
+    }
+    buf[n] = '\0';
+}
+
 bool hwKeyPressed() {
     bool any = false;
     while (Serial.available()) {

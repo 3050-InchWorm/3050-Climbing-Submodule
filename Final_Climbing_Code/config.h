@@ -17,6 +17,13 @@
 // Set to 1 once claw-closed switches are wired to A0 / A1.
 #define USE_CLAW_SWITCHES 0
 
+// Set to 1 if a start/pause button is wired to START_BUTTON.
+// With 0, the robot starts climbing as soon as calibration finishes, and
+// after a fault it stays stopped until the board is reset.
+#ifndef USE_START_BUTTON
+#define USE_START_BUTTON 0
+#endif
+
 // Set to 1 to move claw PWM to ~31 kHz (removes audible motor whine).
 // Affects Timer3/Timer4 PWM on pins 2,3,5 and 6,7,8; those other pins are
 // only used for digital I/O here, and millis()/delay() use Timer0.
@@ -35,20 +42,26 @@ const uint8_t CLAW_GRIP_PWM   = 120;        // sets grip force
 const uint8_t CLAW_OPEN_PWM   = 200;        // a bit gentler into the open stop
 
 // Rod (stepper on a microstep driver, e.g. TB6600 / DM542)
+//
+// Step timing works like stepper_test.ino: every step pulse is STEP_HIGH_US
+// with PUL high, then STEP_LOW_US with PUL low. Change these two numbers to
+// change the rod speed (smaller = faster). Each must be at least 3 us.
+const unsigned int STEP_HIGH_US = 5000;
+const unsigned int STEP_LOW_US  = 5000;
+const unsigned long STEP_PERIOD_US = (unsigned long)STEP_HIGH_US + STEP_LOW_US;
+
+// The sensors are read about every ROD_CHECK_MS while the rod moves, whatever
+// the step timing above, so a slow rod doesn't go seconds between checks.
+const unsigned long ROD_CHECK_MS = 80;
+const int STEPS_PER_CHECK =
+    (ROD_CHECK_MS * 1000UL >= STEP_PERIOD_US) ? (int)(ROD_CHECK_MS * 1000UL / STEP_PERIOD_US) : 1;
+
 // MICROSTEPS must match the driver's DIP switch setting (1, 2, 4, 8, 16, 32...).
-// The step counts and speed below are given in FULL steps and scaled by
-// MICROSTEPS, so changing the DIP switches only means changing this number.
-const int  MICROSTEPS            = 8;
+// It only scales the stroke safety cap; the speed comes from the timing above.
+const int  MICROSTEPS            = 16;
 const long MAX_STROKE_FULL_STEPS = 2400;    // safety cap: a bit more than one full stroke
-const int  FULL_STEPS_PER_CHECK  = 50;      // full steps between sensor readings
-const unsigned int FULL_STEP_PERIOD_US = 1600;  // time per full step (sets rod speed)
-
 const long MAX_STROKE_STEPS = MAX_STROKE_FULL_STEPS * MICROSTEPS;  // in microsteps
-const int  STEPS_PER_CHECK  = FULL_STEPS_PER_CHECK * MICROSTEPS;   // in microsteps
-const unsigned int STEP_PERIOD_US = FULL_STEP_PERIOD_US / MICROSTEPS;
 
-// Opto-isolated driver inputs need longer pulses than an A4988.
-const unsigned int STEP_PULSE_US  = 5;      // PUL high time (driver minimum is ~2.5 us)
 const unsigned int DIR_SETUP_US   = 10;     // DIR must settle before the first pulse (>= 5 us)
 
 // Body length (VL53L1X, segment to segment).
@@ -107,9 +120,9 @@ const uint8_t SPI_HW_SS  = 53;   // must be OUTPUT for SPI master mode
 
 // Microstep stepper driver (common cathode: PUL-, DIR- to GND; ENA unconnected)
 const uint8_t STEP_PIN = 3;    // PUL+
-const uint8_t DIR_PIN  = 4;    // DIR+
+const uint8_t DIR_PIN  = 2;    // DIR+
 
-// Start button (to GND)
-const uint8_t START_BUTTON = 2;
+// Optional start button (to GND), only used when USE_START_BUTTON is 1
+const uint8_t START_BUTTON = 4;
 
 #endif // CONFIG_H

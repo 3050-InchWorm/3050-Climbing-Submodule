@@ -4,8 +4,12 @@
  * All hardware modules are replaced by fakes (fakes/fake_modules.cpp).
  * climb_state_machine.cpp is #included so its private state (climbingUp,
  * isExtended, photoTakenThisCycle) can be reset between tests.
+ *
+ * These tests are for a robot with the start button wired
+ * (test_climb_no_button.cpp covers USE_START_BUTTON 0).
  */
 
+#define USE_START_BUTTON 1
 #include "climb_state_machine.cpp"   // found through -I on the sketch folder
 
 #include "fake_modules.h"
@@ -38,6 +42,8 @@ static void setUp() {
     climbingUp = true;
     isExtended = false;
     photoTakenThisCycle = false;
+    climbComplete = false;
+    faultReported = false;
 }
 
 // Both claws closed (as after CALIBRATE)

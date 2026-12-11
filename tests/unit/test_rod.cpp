@@ -111,7 +111,7 @@ TEST(step_pulse_width_and_period_match_config) {
     REQUIRE(step.size() >= 4);
     // step[0] = HIGH, step[1] = LOW, step[2] = HIGH ... within the first burst
     CHECK_EQ(step[0].value, HIGH);
-    CHECK_EQ(step[1].us - step[0].us, (unsigned long long)STEP_PULSE_US);
+    CHECK_EQ(step[1].us - step[0].us, (unsigned long long)STEP_HIGH_US);
     CHECK_EQ(step[2].us - step[0].us, (unsigned long long)STEP_PERIOD_US);
 }
 

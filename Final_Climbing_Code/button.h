@@ -1,5 +1,8 @@
 /*
- * button.h - start/pause button (to GND, internal pull-up)
+ * button.h - optional start/pause button (to GND, internal pull-up)
+ *
+ * With USE_START_BUTTON 0 in config.h, buttonInit() does nothing and
+ * buttonPressed() always returns false.
  */
 
 #ifndef BUTTON_H

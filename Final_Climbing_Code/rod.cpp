@@ -8,16 +8,20 @@ static bool rodAtTarget(bool extending, int mm) {
     return extending ? (mm >= EXTENDED_MM) : (mm <= RETRACTED_MM);
 }
 
-// Low time is whatever is left of the step period after the high pulse.
-static const unsigned int STEP_LOW_US =
-    (STEP_PERIOD_US > STEP_PULSE_US * 2) ? (STEP_PERIOD_US - STEP_PULSE_US) : STEP_PULSE_US;
+// delayMicroseconds() is only accurate up to about 16383 us, so longer
+// waits are split into milliseconds plus the remainder.
+static void waitUs(unsigned int us) {
+    if (us >= 10000) delay(us / 1000);
+    delayMicroseconds(us >= 10000 ? us % 1000 : us);
+}
 
+// Same pulse as stepper_test.ino: high for STEP_HIGH_US, low for STEP_LOW_US.
 static void stepBurst(int steps) {
     for (int s = 0; s < steps; s++) {
         digitalWrite(STEP_PIN, HIGH);
-        delayMicroseconds(STEP_PULSE_US);
+        waitUs(STEP_HIGH_US);
         digitalWrite(STEP_PIN, LOW);
-        delayMicroseconds(STEP_LOW_US);
+        waitUs(STEP_LOW_US);
     }
 }
 

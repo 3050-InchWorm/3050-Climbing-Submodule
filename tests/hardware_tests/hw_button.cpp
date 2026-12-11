@@ -19,6 +19,11 @@ static bool waitForPress(unsigned long timeoutMs) {
 void hwTestButton() {
     hwHeader(F("Start button"));
 
+#if !USE_START_BUTTON
+    Serial.println(F("  Skipped: USE_START_BUTTON is 0 in config.h (no button wired)."));
+    return;
+#endif
+
     hwCheck(F("button reads released (HIGH) when not pressed"),
             digitalRead(START_BUTTON) == HIGH);
 

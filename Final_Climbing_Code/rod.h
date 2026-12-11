@@ -3,6 +3,8 @@
  *
  * The driver takes PUL (step) and DIR inputs; ENA is left unconnected. Microstepping is set by
  * the driver's DIP switches and must match MICROSTEPS in config.h.
+ * Speed is set directly by the pulse high/low times (STEP_HIGH_US and
+ * STEP_LOW_US in config.h), the same way stepper_test.ino does it.
  *
  * Extending always pushes the segments apart, whatever the climbing
  * direction. The rod steps in short bursts with sensor readings between

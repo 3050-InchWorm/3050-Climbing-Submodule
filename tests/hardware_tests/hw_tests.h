@@ -10,6 +10,7 @@ void hwTestButton();            // hw_button.cpp
 void hwTestDistanceSensors();   // hw_distance_sensors.cpp
 void hwLiveSensorView();        // hw_distance_sensors.cpp
 void hwTestClaws();             // hw_claw.cpp
+void hwClawTimedJog();          // hw_claw.cpp (manual: u/l <speed> <ms> over Serial)
 void hwTestRod();               // hw_rod.cpp
 void hwRodTimedJog();           // hw_rod.cpp (manual: u/d <ms> over Serial)
 void hwTestCameraLogger();      // hw_camera_logger.cpp

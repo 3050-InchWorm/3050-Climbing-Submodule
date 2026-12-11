@@ -66,3 +66,114 @@ void hwTestClaws() {
     hwCheck(F("driver in standby after stop (STBY LOW)"), digitalRead(MOTOR_STBY) == LOW);
     hwCheckByEye(F("did the motor driver stay cool (not hot to touch)?"));
 }
+
+/* ------------------------------------------------------------------------
+ * Manual timed jog: "u 200 500" drives the upper claw at speed 200 for
+ * 500 ms. Positive speed closes, negative opens ("l -150 300" opens the
+ * lower claw at 150 for 300 ms). Speed is the PWM duty, 0-255.
+ * No switch / end-of-travel checking, so keep moves short.
+ * ---------------------------------------------------------------------- */
+
+static const unsigned long CLAW_JOG_MAX_MS = 5000;
+static const uint8_t CLAW_JOG_LINE_LEN = 24;
+
+// Drive one claw for up to ms milliseconds. Any key stops early.
+// Returns the time actually spent driving.
+static unsigned long driveClawForMs(Claw *c, bool closing, uint8_t duty, unsigned long ms) {
+    digitalWrite(MOTOR_STBY, HIGH);
+    digitalWrite(c->in1, closing ? HIGH : LOW);
+    digitalWrite(c->in2, closing ? LOW : HIGH);
+    analogWrite(c->pwm, duty);
+
+    unsigned long t0 = millis();
+    while (millis() - t0 < ms) {
+        if (Serial.available()) {
+            Serial.println(F("    Stopped early by key press."));
+            break;
+        }
+    }
+    unsigned long dt = millis() - t0;
+    clawsStopAll();
+    while (Serial.available()) Serial.read();   // drop the stop key / leftovers
+    return dt;
+}
+
+void hwClawTimedJog() {
+    hwHeader(F("Claw timed jog (manual)"));
+
+    if (!hwConfirmSafe(F("The claws will move on command with NO end-of-travel checking. "
+                         "Keep fingers clear, nothing gripped. Keep moves short near the ends."))) return;
+
+    Serial.println(F("  Commands:  u <speed> <ms>  upper (top) claw     e.g. u 200 500"));
+    Serial.println(F("             l <speed> <ms>  lower (bottom) claw  e.g. l -150 300"));
+    Serial.println(F("             q               quit"));
+    Serial.println(F("  speed -255..255: positive CLOSES, negative OPENS."));
+    Serial.print(F("  Max "));
+    Serial.print(CLAW_JOG_MAX_MS);
+    Serial.println(F(" ms per move. Send any key while moving to stop."));
+
+    char line[CLAW_JOG_LINE_LEN];
+    while (true) {
+        Serial.print(F("  > "));
+        hwReadLine(line, sizeof(line));
+        Serial.println(line);
+
+        char cmd = line[0];
+        if (cmd >= 'A' && cmd <= 'Z') cmd += 'a' - 'A';
+        if (cmd == 'q') break;
+        if (cmd == 't') cmd = 'u';   // top = upper
+        if (cmd == 'b') cmd = 'l';   // bottom = lower
+        if (cmd != 'u' && cmd != 'l') {
+            Serial.println(F("    Use u <speed> <ms>, l <speed> <ms> or q."));
+            continue;
+        }
+
+        char *p = line + 1;
+        char *end;
+        long speed = strtol(p, &end, 10);
+        if (end == p) {
+            Serial.println(F("    Give a speed and a time, e.g. u 200 500."));
+            continue;
+        }
+        p = end;
+        long ms = strtol(p, &end, 10);
+        if (end == p || ms <= 0) {
+            Serial.println(F("    Give a time in ms after the speed, e.g. u 200 500."));
+            continue;
+        }
+        if (speed == 0) {
+            Serial.println(F("    Speed 0 does nothing; use -255..255."));
+            continue;
+        }
+        if (speed > 255 || speed < -255) {
+            Serial.println(F("    Speed capped at 255."));
+            speed = speed > 0 ? 255 : -255;
+        }
+        if (ms > (long)CLAW_JOG_MAX_MS) {
+            Serial.print(F("    Capped at "));
+            Serial.print(CLAW_JOG_MAX_MS);
+            Serial.println(F(" ms."));
+            ms = CLAW_JOG_MAX_MS;
+        }
+
+        bool upper = (cmd == 'u');
+        bool closing = speed > 0;
+        uint8_t duty = (uint8_t)(closing ? speed : -speed);
+
+        Serial.print(upper ? F("    Upper claw ") : F("    Lower claw "));
+        Serial.print(closing ? F("closing at ") : F("opening at "));
+        Serial.print(duty);
+        Serial.print(F(" for "));
+        Serial.print(ms);
+        Serial.println(F(" ms..."));
+
+        unsigned long dt = driveClawForMs(upper ? &upperClaw : &lowerClaw, closing, duty,
+                                          (unsigned long)ms);
+        Serial.print(F("    drove for "));
+        Serial.print(dt);
+        Serial.println(F(" ms"));
+    }
+
+    clawsStopAll();
+    Serial.println(F("  Leaving claw timed jog."));
+}

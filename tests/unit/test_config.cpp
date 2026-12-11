@@ -15,6 +15,8 @@ TEST(claw_pwm_pins_are_pwm_capable) {
     CHECK(isMegaPwmPin(PWMB));
 }
 
+// START_BUTTON is listed even when USE_START_BUTTON is 0, so the pin stays
+// free for when a button is added.
 TEST(no_pin_is_used_twice) {
     const int pinList[] = {AIN1, AIN2, PWMA, BIN1, BIN2, PWMB, MOTOR_STBY,
                            XSHUT_GROUND, XSHUT_BODY, CLAW_SWITCH_UPPER, CLAW_SWITCH_LOWER,
@@ -51,16 +53,18 @@ TEST(microsteps_is_a_power_of_two) {
 }
 
 TEST(step_timing_meets_driver_minimums) {
-    CHECK(STEP_PULSE_US >= 3);   // opto-isolated drivers need >= ~2.5 us
+    CHECK(STEP_HIGH_US >= 3);   // opto-isolated drivers need >= ~2.5 us
+    CHECK(STEP_LOW_US >= 3);
     CHECK(DIR_SETUP_US >= 5);
-    // If this fails, rod.cpp silently lengthens the step period (rod runs slower).
-    CHECK(STEP_PERIOD_US > 2 * STEP_PULSE_US);
+    CHECK_EQ(STEP_PERIOD_US, (unsigned long)STEP_HIGH_US + STEP_LOW_US);
 }
 
-TEST(step_counts_scale_with_microsteps) {
+TEST(step_counts_are_sensible) {
     CHECK_EQ(MAX_STROKE_STEPS, MAX_STROKE_FULL_STEPS * MICROSTEPS);
-    CHECK_EQ(STEPS_PER_CHECK, FULL_STEPS_PER_CHECK * MICROSTEPS);
     CHECK(STEPS_PER_CHECK > 0);
+    // One burst takes about ROD_CHECK_MS (or one step, if a step is longer).
+    CHECK((unsigned long)STEPS_PER_CHECK * STEP_PERIOD_US <= ROD_CHECK_MS * 1000UL ||
+          STEPS_PER_CHECK == 1);
     CHECK(STEPS_PER_CHECK <= MAX_STROKE_STEPS);
 }
 

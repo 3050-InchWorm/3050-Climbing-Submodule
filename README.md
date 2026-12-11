@@ -40,14 +40,16 @@ Open `Final_Climbing_Code/Final_Climbing_Code.ino` in the Arduino IDE. The other
 - `RETRACTED_MM` and `EXTENDED_MM` must match the real body travel. Use the live sensor view in the hardware tests to find them.
 - `TOP_HEIGHT_MM` and `BOTTOM_HEIGHT_MM` set where the robot turns around and where it stops.
 - Set `USE_CLAW_SWITCHES` to 1 once claw-closed switches are wired to A0/A1.
+- Set `USE_START_BUTTON` to 1 once a start/pause button is wired to D4. With 0 (the default) the robot starts on its own.
+- `STEP_HIGH_US` and `STEP_LOW_US` set the stepper speed (pulse high and low time, like `stepper_test.ino`).
 
 **How it runs:**
 1. At power-on, it closes both claws and reads both sensors.
-2. It waits for the start button.
+2. It starts climbing right away (or waits for the start button if `USE_START_BUTTON` is 1).
 3. It climbs one inchworm cycle at a time, taking a photo each cycle.
 4. At `TOP_HEIGHT_MM` it reverses, and at `BOTTOM_HEIGHT_MM` it stops.
 
-Pressing the button while both claws are holding pauses it. On any fault (sensor failure, a claw slipping, a rod jam) it stops the motors, clamps both claws and waits for the button before recalibrating.
+On any fault (sensor failure, a claw slipping, a rod jam) it stops the motors and clamps both claws. Without a button it stays stopped until the board is reset. With the button, pressing it while both claws are holding pauses the climb, and after a fault it recalibrates when the button is pressed.
 
 ### Wiring
 The code assumes this pinout for the mega
@@ -63,10 +65,10 @@ TB6612FNG (Claw motor driver)
 
 Stepper driver (TB6600 / DM542)
   D3   -> PUL+   Step pulse
-  D4   -> DIR+   Direction
+  D2   -> DIR+   Direction
 
-Start button (Other leg to GND)
-  D2   -> SW     Start / pause, active LOW
+Start button (Optional, USE_START_BUTTON 1, other leg to GND)
+  D4   -> SW     Start / pause, active LOW
 
 Claw switches (Optional, other leg to GND)
   A0   -> Upper  Upper claw closed, active LOW

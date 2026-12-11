@@ -12,7 +12,7 @@
 
 enum ClimbingState {
     CALIBRATE,          // put claws into a known (closed) state at power-on
-    IDLE,               // waiting for the start button
+    IDLE,               // waiting for the start button (or climb finished)
     ANCHORED_RETRACTED, // both claws closed, body short
     RELEASE_LEAD,       // open lead claw (trail claw must be holding)
     EXTENDING,          // push segments apart

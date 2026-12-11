@@ -9,6 +9,8 @@
 static bool climbingUp = true;   // chooses which claw leads, not stepper direction
 static bool isExtended = false;  // set from the body sensor in CALIBRATE
 static bool photoTakenThisCycle = false;
+static bool climbComplete = false;  // bottom reached; without a button, stay idle
+static bool faultReported = false;  // without a button, print the halt message once
 
 // Lead and trail claws based on climbing direction
 static Claw *leadClaw()  { return climbingUp ? &upperClaw : &lowerClaw; }
@@ -49,6 +51,8 @@ ClimbingState climb(ClimbingState state) {
             // partial stroke (for example, after a fault mid-move).
             isExtended = (body > RETRACTED_MM);
             climbingUp = true;
+            climbComplete = false;
+            faultReported = false;
             Serial.print(F("Ready. Height mm: "));
             Serial.print(height);
             Serial.print(F("  Body mm: "));
@@ -57,9 +61,16 @@ ClimbingState climb(ClimbingState state) {
         }
 
         case IDLE:
+#if USE_START_BUTTON
             if (buttonPressed()) {
                 return isExtended ? ANCHORED_EXTENDED : ANCHORED_RETRACTED;
             }
+#else
+            // No button: start right away, but stop for good once the climb is done.
+            if (!climbComplete) {
+                return isExtended ? ANCHORED_EXTENDED : ANCHORED_RETRACTED;
+            }
+#endif
             return IDLE;
 
         case ANCHORED_RETRACTED: {
@@ -76,6 +87,7 @@ ClimbingState climb(ClimbingState state) {
             } else if (!climbingUp && height <= BOTTOM_HEIGHT_MM) {
                 Serial.println(F("Bottom reached, climb complete"));
                 climbingUp = true;                      // ready for next run
+                climbComplete = true;
                 return IDLE;
             }
             return RELEASE_LEAD;
@@ -129,8 +141,17 @@ ClimbingState climb(ClimbingState state) {
             if (upperClaw.isClawOpen) closeClaw(&upperClaw);
             if (lowerClaw.isClawOpen) closeClaw(&lowerClaw);
             stopAllMotors();
+#if USE_START_BUTTON
             Serial.println(F("Press button to recalibrate"));
             while (!buttonPressed()) { delay(10); }
             return CALIBRATE;
+#else
+            // No button: stay stopped and clamped until the board is reset.
+            if (!faultReported) {
+                Serial.println(F("Stopped. Reset the board to restart."));
+                faultReported = true;
+            }
+            return FAULT;
+#endif
     }
 }

@@ -22,6 +22,11 @@ void hwHeader(const __FlashStringHelper *title);
 // Block until a key is typed (newlines are skipped). Returns it in lower case.
 char hwReadKey();
 
+// Block until a line is typed and copy it into buf (at most len-1 chars).
+// Ends at a newline, or after 50 ms of silence so it also works with
+// "No line ending" in the Serial Monitor.
+void hwReadLine(char *buf, uint8_t len);
+
 // Non-blocking: true if a key was typed (the key is consumed).
 bool hwKeyPressed();
 

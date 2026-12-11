@@ -1,6 +1,8 @@
 #include "button.h"
 #include "config.h"
 
+#if USE_START_BUTTON
+
 void buttonInit() {
     pinMode(START_BUTTON, INPUT_PULLUP);
 }
@@ -17,3 +19,11 @@ bool buttonPressed() {
     }
     return pressed;
 }
+
+#else  // no button wired
+
+void buttonInit() {}
+
+bool buttonPressed() { return false; }
+
+#endif
